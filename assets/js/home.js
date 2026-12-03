@@ -19,7 +19,8 @@
     return new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", year: year ? "numeric" : undefined, timeZone: "UTC" });
   }
   function n(x) { return Math.round(x).toLocaleString("en-US"); }
-  function k(x) { return x >= 1000 ? Math.round(x / 1000) + "k" : String(Math.round(x)); }
+  // axis labels: 70k, 3.5k (one decimal only when needed), 800
+  function k(x) { if (x < 1000) return String(Math.round(x)); var v = Math.round(x / 100) / 10; return (v % 1 ? v.toFixed(1) : v) + "k"; }
   function el(name, attrs, parent, text) {
     var e = document.createElementNS(NS, name);
     for (var a in attrs) e.setAttribute(a, attrs[a]);
