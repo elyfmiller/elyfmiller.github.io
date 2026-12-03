@@ -7,7 +7,7 @@
     { id: "NAU_PyBNF-GroundHogCGR", v: "--s-groundhog" },
   ];
   var WEEKS = 10, DAY = 864e5, W = 640, H = 190, M = { t: 14, r: 108, b: 22, l: 6 };
-  var lastW = 0;
+  var lastW = 0, lastH = 0;
   var NS = "http://www.w3.org/2000/svg";
   var box = document.getElementById("home-spark");
   if (!box || !window.fetch) return;
@@ -33,7 +33,11 @@
     // draw at the container's real width so text stays at its CSS size
     W = Math.max(300, Math.round(plot.clientWidth || 640));
     H = W < 480 ? 170 : Math.round(Math.min(300, Math.max(190, W * 0.42)));
-    lastW = W;
+    // beside the map (wide screens) the plot box is stretched to the card's
+    // height and the chart fills it; site.css marks that with --spark-fill
+    var boxH = Math.round(plot.clientHeight);
+    if (getComputedStyle(plot).getPropertyValue("--spark-fill").trim() === "1" && boxH >= 190) H = boxH;
+    lastW = W; lastH = boxH;
     var rounds = Object.keys(D.forecasts[MODELS[0].id] || {}).sort();
     var r = rounds[rounds.length - 1];
     if (!r) return;
@@ -60,12 +64,14 @@
       "aria-label": "US weekly influenza hospital admissions: observed through " + fmtDate(obs[obs.length - 1].x, true) +
         ", and FluBNF median forecasts for the round of " + fmtDate(R, true) + "." }, plot);
 
-    // gridline at a round number, labelled
+    // gridlines at a round number and at half of it, labelled
     var step = Math.pow(10, Math.floor(Math.log10(ymax))) ;
     var top = Math.floor(ymax / step) * step;
     if (top / ymax < 0.6) top = Math.floor(ymax / (step / 2)) * (step / 2);
-    el("line", { x1: M.l, x2: W - M.r, y1: Y(top), y2: Y(top), stroke: color("--grid") }, svg);
-    el("text", { x: M.l, y: Y(top) - 4 }, svg, k(top));
+    [top, top / 2].forEach(function (v) {
+      el("line", { x1: M.l, x2: W - M.r, y1: Y(v), y2: Y(v), stroke: color("--grid") }, svg);
+      el("text", { x: M.l, y: Y(v) - 4 }, svg, k(v));
+    });
     el("line", { x1: M.l, x2: W - M.r, y1: Y(0), y2: Y(0), stroke: color("--axis") }, svg);
     el("line", { class: "s-ref", x1: X(R), x2: X(R), y1: M.t - 4, y2: H - M.b }, svg);
     [[x0, "start"], [x1, "end"]].forEach(function (a) {
@@ -129,7 +135,7 @@
       return;
     }
     map = window.USMap(host, geo, {
-      label: "States, coloured by forecast rate change; each opens that state's forecast",
+      label: "States, colored by forecast rate change; each opens that state's forecast",
       hint: "click for this state's forecast",
       onPick: function (f) {
         location.href = "forecasts.html#loc=" + (window.USMap.POSTAL[f] || f) + (mapModel === "oracle" ? "" : "&map=" + mapModel);
@@ -143,15 +149,16 @@
     paintMap();
   }
 
-  // the data is for the folded sections below the bio, so it waits behind the page itself
-  var geo = fetch("data/us-states.json", { priority: "low" }).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; });
-  fetch("data/forecasts.json", { priority: "low" }).then(function (r) { return r.json(); }).then(function (d) {
+  // the chart and map sit directly under the hero
+  var geo = fetch("data/us-states.json").then(function (r) { return r.ok ? r.json() : null; }, function () { return null; });
+  fetch("data/forecasts.json").then(function (r) { return r.json(); }).then(function (d) {
     D = d; draw();
     geo.then(setupMap);
     document.addEventListener("themechange", draw);
     if ("ResizeObserver" in window) new ResizeObserver(function () {
       // a folded section has no width: wait until it opens again
-      if (plot.clientWidth && Math.abs(Math.round(plot.clientWidth) - lastW) > 4) draw();
+      if (plot.clientWidth && (Math.abs(Math.round(plot.clientWidth) - lastW) > 4 ||
+        Math.abs(Math.round(plot.clientHeight) - lastH) > 4)) draw();
     }).observe(plot);
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
   }).catch(function () {});

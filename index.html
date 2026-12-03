@@ -99,6 +99,8 @@
   <script src="assets/js/site.js" defer></script>
   <script src="assets/js/usmap.js" defer></script>
   <script src="assets/js/home.js" defer></script>
+  <!-- the chart and map are drawn by script; without it, leave their empty cards out -->
+  <noscript><style>#home-forecasts { display: none; }</style></noscript>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -124,6 +126,8 @@
     <div>
       <div class="name-line"><h1>Ely F. Miller</h1><span class="pronouns">he/him</span></div>
       <p class="affil">PhD student, Biological Sciences<br>Northern Arizona University</p>
+      <!-- Tagline: Ely's own site description (the meta description above), verbatim (2026-12-03) -->
+      <p class="tagline">I am a PhD student studying infectious disease forecasting and large-scale kinetic systems (e.g., cancer metabolism) through mechanistic modeling at Northern Arizona University.</p>
       <!-- Award: CV (Honors and awards, 2026); link: the Arizona Daily Sun story on the grant -->
       <p class="honor"><a href="https://azdailysun.com/news/local/northern-arizona-university-receives-nih-grant-to-support-ph-d-students-in-health-fields/article_e944cf55-12d0-4fd2-a37a-ffa39444e0c6.html"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#award"/></svg><span><strong>NIH T32 G-RISE Predoctoral Trainee</strong> · 2026</span></a></p>
       <ul class="links" aria-label="Contact and profiles">
@@ -145,6 +149,35 @@
       </nav>
     </div>
   </section>
+
+  <!-- the live forecast sits directly under the hero; folded sections are open by default and the reader can close either -->
+  <details class="fold" id="home-forecasts" open>
+    <summary><h2>Forecasts</h2><svg class="chev" aria-hidden="true" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></summary>
+    <div class="home-fc">
+      <div class="card spark" id="home-spark">
+        <div class="spark-head">
+          <h3>US flu hospital admissions</h3>
+          <a class="go" href="forecasts.html">Explore by state →</a>
+        </div>
+        <p class="meta spark-meta">Observed (NHSN) and FluBNF forecasts</p>
+        <div class="spark-plot"></div>
+      </div>
+      <div class="card map-card" id="home-map-card">
+        <div class="map-head">
+          <p class="map-title"><span id="home-map-model">Oracle SIHRS</span> categorical forecast</p>
+        </div>
+        <p class="meta" id="home-map-when"></p>
+        <div class="map-controls">
+          <div class="seg" id="home-map-models" role="group" aria-label="Map model">
+            <button type="button" data-v="oracle" aria-pressed="true">Oracle SIHRS</button>
+            <button type="button" data-v="groundhog" aria-pressed="false">Groundhog</button>
+          </div>
+        </div>
+        <div id="home-map"></div>
+        <p class="map-legend" id="home-map-legend"></p>
+      </div>
+    </div>
+  </details>
 
   <div class="home-grid">
     <div class="home-main">
@@ -181,35 +214,6 @@
     </aside>
   </div>
 
-  <!-- folded sections: open by default; the reader can close either -->
-  <details class="fold" id="home-forecasts" open>
-    <summary><h2>Forecasts</h2><svg class="chev" aria-hidden="true" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></summary>
-    <div class="home-fc">
-      <div class="card spark" id="home-spark">
-        <div class="spark-head">
-          <h3>US flu hospital admissions</h3>
-          <a class="go" href="forecasts.html">Explore by state →</a>
-        </div>
-        <p class="meta spark-meta">Observed (NHSN) and FluBNF forecasts</p>
-        <div class="spark-plot"></div>
-      </div>
-      <div class="card map-card" id="home-map-card">
-        <div class="map-head">
-          <p class="map-title"><span id="home-map-model">Oracle SIHRS</span> categorical forecast</p>
-        </div>
-        <p class="meta" id="home-map-when"></p>
-        <div class="map-controls">
-          <div class="seg" id="home-map-models" role="group" aria-label="Map model">
-            <button type="button" data-v="oracle" aria-pressed="true">Oracle SIHRS</button>
-            <button type="button" data-v="groundhog" aria-pressed="false">Groundhog</button>
-          </div>
-        </div>
-        <div id="home-map"></div>
-        <p class="map-legend" id="home-map-legend"></p>
-      </div>
-    </div>
-  </details>
-
   <details class="fold" id="home-research" open>
     <summary><h2>Research</h2><svg class="chev" aria-hidden="true" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></summary>
     <div class="featured">
@@ -228,6 +232,12 @@
 <footer class="site-footer">
   <div class="inner">
     <span>© <span id="year">2026</span> Ely F. Miller</span>
+    <ul class="foot-contact" aria-label="Contact and profiles">
+      <li><a href="mailto:efm46@nau.edu" aria-label="Email" title="Email"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#mail"/></svg></a></li>
+      <li><a href="https://github.com/elyfmiller" aria-label="GitHub" title="GitHub"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#github"/></svg></a></li>
+      <li><a href="https://orcid.org/0000-0003-3480-8377" aria-label="ORCID" title="ORCID"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#orcid"/></svg></a></li>
+      <li><a href="https://scholar.google.com/citations?user=mEPuj_oAAAAJ" aria-label="Google Scholar" title="Google Scholar"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#scholar"/></svg></a></li>
+    </ul>
     <a href="https://github.com/elyfmiller/elyfmiller.github.io">Site source</a>
   </div>
 </footer>

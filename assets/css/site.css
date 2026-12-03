@@ -58,6 +58,7 @@
 
   /* background contours (assets/img/topo.svg) */
   --topo-ink: rgb(47 107 79 / 0.38);
+  --topo-soft: rgb(47 107 79 / 0.24);     /* behind the text column (light only; dark keeps one strength) */
 
   --font: "Inter", "Inter Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --measure: 46rem;
@@ -94,6 +95,7 @@
     --s-baseline: #9a988f;
     --map-nodata: #2a3038;
     --topo-ink: rgb(143 209 168 / 0.18);
+    --topo-soft: rgb(143 209 168 / 0.18);
   }
 }
 :root[data-theme="dark"] {
@@ -121,6 +123,7 @@
   --s-baseline: #9a988f;
   --map-nodata: #2a3038;
   --topo-ink: rgb(143 209 168 / 0.18);
+  --topo-soft: rgb(143 209 168 / 0.18);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -136,10 +139,14 @@ body {
 }
 /* site-wide background: unlabelled contour lines of the terrain around
    Flagstaff (scripts/build_topo.py), drawn as a mask so the colour follows
-   the theme */
+   the theme. The ink under the mask is a gradient: full strength in the side
+   margins, softer (--topo-soft) behind the text column. */
 body::before {
+  --m: max(0px, (100vw - var(--page)) / 2);   /* the margin outside the layout */
+  --f: calc(var(--gutter) * 2);               /* width of the fade */
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: var(--topo-ink);
+  background: linear-gradient(90deg, var(--topo-ink) var(--m), var(--topo-soft) calc(var(--m) + var(--f)),
+    var(--topo-soft) calc(100% - var(--m) - var(--f)), var(--topo-ink) calc(100% - var(--m)));
   -webkit-mask: url("../img/topo.svg") center / cover no-repeat;
   mask: url("../img/topo.svg") center / cover no-repeat;
 }
@@ -226,6 +233,8 @@ p.todo, li.todo, div.todo { display: block; }
 .name-line h1 { margin: 0; }
 .pronouns { color: var(--muted); font-weight: 400; font-size: clamp(1.2rem, 3vw, 1.65rem); letter-spacing: -0.01em; white-space: nowrap; }
 .affil { margin: 4px 0 16px; color: var(--ink-2); }
+/* home: Ely's one-sentence description, under the affiliation */
+.tagline { margin: -6px 0 16px; max-width: 62ch; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
 /* home: the NIH T32 traineeship, a tinted pill between the affiliation and the links */
 .honor { margin: -4px 0 18px; }
 .honor a {
@@ -294,6 +303,12 @@ section[id] { scroll-margin-top: 80px; }
 .site-footer .inner { max-width: var(--page); margin: 0 auto; padding: 24px var(--gutter); display: flex; gap: 12px 24px; flex-wrap: wrap; justify-content: space-between; }
 .site-footer a { color: var(--muted); }
 .site-footer .updated { margin-right: auto; }
+.site-footer .inner { align-items: center; }
+/* contact icons, the same links as the home page's contact row */
+.foot-contact { display: flex; gap: 4px; list-style: none; margin: -4px 0; padding: 0; }
+.foot-contact a { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; }
+.foot-contact .ic { width: 18px; height: 18px; }
+.foot-contact a:hover { color: var(--accent); background: var(--accent-soft); }
 
 /* ---------- forecast page ---------- */
 .controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; margin: 24px 0 12px; }
@@ -457,7 +472,8 @@ section[id] { scroll-margin-top: 80px; }
 .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; flex: none; }
 .map-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 12.5px; color: var(--ink-2); margin: 10px 0 0; }
 .map-legend > span { display: inline-flex; align-items: center; gap: 6px; }
-.map-legend .cvd-switch { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--muted); }
+.map-legend .cvd-switch { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--muted); min-height: 28px; padding: 2px 0 2px 6px; }
+.map-legend .cvd-switch input { margin: 0; width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
 .fc-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .fc-actions .btn { cursor: pointer; font-family: inherit; }
 .fc-actions .btn.copied { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
@@ -520,6 +536,14 @@ table.scores + table.scores { margin-top: 18px; }
 .pill-links button.copied, .copy-btn.copied { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
 .pill-links button.copied .ic, .copy-btn.copied .ic { color: var(--accent); }
 .pill-links .ic { width: 13px; height: 13px; }
+/* cards that are links or hold links: accent border on hover, and a 1 px
+   lift where motion is welcome. Not the map and scores cards, which are
+   tools rather than cards to open. */
+a.card, .card:has(a[href]), .project:has(a[href]), .side-card:has(a[href]), .award:has(a[href]) { transition: border-color .15s, transform .15s; }
+:is(a.card, .card:has(a[href]), .project:has(a[href]), .side-card:has(a[href]), .award:has(a[href])):not(.map-card, .scores-card):hover { border-color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  :is(a.card, .card:has(a[href]), .project:has(a[href]), .side-card:has(a[href]), .award:has(a[href])):not(.map-card, .scores-card):hover { transform: translateY(-1px); }
+}
 details.more { margin-top: 6px; }
 details.more > summary {
   cursor: pointer; font-size: 14px; color: var(--accent); list-style: none; display: inline-flex; align-items: center; gap: 6px;
@@ -564,8 +588,7 @@ details.more[open] > summary .closed, details.more:not([open]) > summary .opened
   .home-side .side-card p { font-size: 15px; }
   .home-side .side-card h2::before { margin-bottom: 10px; }
 }
-.featured .card { display: block; text-decoration: none; color: var(--ink); transition: border-color .15s, transform .15s; }
-.featured a.card:hover { border-color: var(--accent); transform: translateY(-1px); }
+.featured .card { display: block; text-decoration: none; color: var(--ink); }
 .featured .card h3 { margin: 6px 0 4px; font-size: 1rem; }
 .featured .card .meta { margin: 0; font-size: 13px; }
 .spark { padding: 20px 22px 14px; }
@@ -581,6 +604,7 @@ details.fold > summary {
 details.fold > summary::-webkit-details-marker { display: none; }
 details.fold > summary h2 { margin: 0; }
 details.fold + details.fold { margin-top: 56px; }
+.hero + details.fold { margin-top: 48px; }
 details.fold:not([open]) > summary { margin-bottom: 0; }
 .chev {
   width: 18px; height: 18px; margin-bottom: 2px; fill: none; stroke: var(--muted);
@@ -603,9 +627,11 @@ details.fold > summary:hover .chev { stroke: var(--accent); }
 @media (min-width: 1100px) {
   .featured { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .home-fc { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  /* the chart fills the card, which is as tall as the map card beside it:
+     the plot box takes the spare height and home.js draws to it */
   .home-fc .spark { display: flex; flex-direction: column; }
-  .home-fc .spark .spark-plot { flex: 1; display: flex; align-items: center; }
-  .home-fc .spark .spark-plot svg { width: 100%; }
+  .home-fc .spark .spark-plot { --spark-fill: 1; flex: 1; position: relative; min-height: 230px; margin-top: 10px; }
+  .home-fc .spark .spark-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; }
 }
 
 /* ---------- research: project cards ---------- */
@@ -627,6 +653,16 @@ details.fold > summary:hover .chev { stroke: var(--accent); }
 .project-list .project { margin: 0; }
 .project-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 16px; align-items: start; }
 .project-grid .project { margin: 0; }
+/* no card left alone on a last row: four cards go two by two; three cards in
+   the wide list go three across, or the third spans the row of two */
+@media (min-width: 720px) {
+  .project-grid:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.project-list > :nth-child(3):last-child { grid-column: 1 / -1; }
+@media (min-width: 1100px) {
+  .project-list:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .project-list > :nth-child(3):last-child { grid-column: auto; }
+}
 
 /* ---------- publications ---------- */
 .pub-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 clamp(40px, 5vw, 80px); }
@@ -709,17 +745,18 @@ details.fold > summary:hover .chev { stroke: var(--accent); }
   .honor .ic { width: 15px; height: 15px; }
   body { font-size: 16px; }
   .site-header .inner { padding-top: 12px; padding-bottom: 12px; gap: 8px 16px; }
-  /* phones: the header scrolls away with the page, and the menu is one row
-     that scrolls sideways (fades at the edge while more is hidden there) */
+  /* phones: the header scrolls away with the page; the name and the theme
+     button share the first row, and every page of the menu shows on two
+     wrapped rows under it */
   .site-header { position: static; }
-  .nav { margin-left: 0; width: 100%; gap: 16px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
-         padding: 2px 0 6px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
-         mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); }
-  .nav.at-end { -webkit-mask-image: none; mask-image: none; }
-  .nav::-webkit-scrollbar { display: none; }
-  .nav a { flex: none; white-space: nowrap; }
-  .theme-toggle { position: absolute; right: 16px; top: 10px; }
-  .site-header .inner { position: relative; padding-right: 60px; }
+  .site-header .inner { position: relative; }
+  .brand { margin-right: 44px; }
+  .nav { margin-left: 0; width: 100%; gap: 2px 18px; padding: 2px 0 0; }
+  .nav a { white-space: nowrap; padding: 4px 0; }
+  .theme-toggle { position: absolute; right: var(--gutter); top: 10px; }
+  .tagline { font-size: 15px; margin-bottom: 14px; }
+  .hero + details.fold { margin-top: 36px; }
+  .site-footer .inner { gap: 8px 20px; }
   .hero { grid-template-columns: 1fr; gap: 20px; }
   .photo { width: 120px; height: 120px; }
   .cv-row, .disease, .skills { grid-template-columns: 1fr; gap: 2px; }
@@ -774,6 +811,25 @@ details.fold > summary:hover .chev { stroke: var(--accent); }
   .site-footer { animation: page-fade .6s .3s backwards; }
 }
 @keyframes page-rise { from { opacity: 0; transform: translateY(14px); } }
+
+/* Cards further down come up as they scroll into view. CSS only, tied to the
+   scroll position (Chrome, Edge, Safari 26+; elsewhere nothing happens). A
+   card is never hidden: it starts dimmed while it is still below the window
+   and is at rest once 60% of it has entered, with no transform left behind
+   (fill "backwards"). Cards on screen when the page loads are already past
+   that point, so this does not touch the load animation above. Not used on
+   the map cards (the forecast page's map is sticky) or the CV rail. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .project-list > .project, .project-grid > .project, .featured > .card, .model-cards > .card,
+    .scores-card, .award-grid > .award, .home-grid .side-card {
+      animation: card-reveal linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+@keyframes card-reveal { from { opacity: .35; transform: translateY(12px); } }
 @keyframes page-fade { from { opacity: 0; } }
 
 /* ---------- print (mainly the CV page) ---------- */
@@ -793,7 +849,7 @@ details.fold > summary:hover .chev { stroke: var(--accent); }
   body::before, .chev { display: none; }
   main, .site-footer { text-shadow: none; }
   .skip, .site-header .nav, .theme-toggle, .cv-rail, .cv-top, .copy-btn, .pill-links button,
-  .seg, .pub-tools, details.more > summary, .site-footer a, .fc-map-box, .fc-actions { display: none !important; }
+  .seg, .pub-tools, details.more > summary, .site-footer a, .foot-contact, .fc-map-box, .fc-actions { display: none !important; }
   .site-header { position: static; border: 0; background: none; }
   .site-header .inner, main, .site-footer .inner { padding-left: 0; padding-right: 0; max-width: none; }
   main { padding-top: 8pt; padding-bottom: 0; }

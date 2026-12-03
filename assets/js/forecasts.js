@@ -585,7 +585,7 @@
   function buildMap() {
     var host = $("fc-map");
     if (!host || !GEO) return;
-    map = window.USMap(host, GEO, { onPick: pickLoc, pressed: true, label: "States, coloured by forecast rate change" });
+    map = window.USMap(host, GEO, { onPick: pickLoc, pressed: true, label: "States, colored by forecast rate change" });
     window.USMap.legend($("fc-map-legend"));
     var ms = $("fc-map-models");
     Object.keys(MAPM).forEach(function (k) {
