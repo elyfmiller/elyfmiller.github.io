@@ -178,7 +178,7 @@ a:hover { text-decoration-thickness: 2px; }
   display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
 }
 .brand { font-weight: 600; color: var(--ink); text-decoration: none; letter-spacing: -0.01em; display: inline-flex; align-items: center; gap: 10px; }
-/* the San Francisco Peaks mark (scripts/build_icons.py), cut out of an
+/* the EM monogram mark (scripts/build_icons.py), cut out of an
    accent tile so it follows the theme */
 .brand::before {
   content: ""; flex: none; width: 28px; height: 28px; background: var(--accent);
