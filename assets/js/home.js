@@ -63,7 +63,7 @@
     plot.textContent = "";
     var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img",
       "aria-label": "US weekly influenza hospital admissions: observed through " + fmtDate(obs[obs.length - 1].x, true) +
-        ", and FluBNF median forecasts for the round of " + fmtDate(R, true) + "." }, plot);
+        ", and FluBNF median forecasts with 50% ranges for the round of " + fmtDate(R, true) + "." }, plot);
 
     // gridlines at a round number and at half of it, labelled
     var step = Math.pow(10, Math.floor(Math.log10(ymax))) ;
@@ -94,6 +94,8 @@
       });
       var last = s.pts[s.pts.length - 1];
       labels.push({ y: Y(last.q[2]), text: s.label, c: c });
+      // name the shaded band once, at its top edge, as the forecast page does
+      if (s === series[0]) labels.push({ y: Y(last.q[3]), text: "50% range", band: true });
     });
     el("polyline", { class: "s-obs-line", points: obs.map(function (p) { return X(p.x) + "," + Y(p.y); }).join(" ") }, svg);
     obs.forEach(function (p) {
@@ -104,6 +106,7 @@
     labels.sort(function (a, b) { return a.y - b.y; });
     for (var i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 15) labels[i].y = labels[i - 1].y + 15;
     labels.forEach(function (l) {
+      if (l.band) { el("text", { class: "lab band-lab", x: W - M.r + 10, y: l.y + 4 }, svg, l.text); return; }
       el("rect", { x: W - M.r + 10, y: l.y - 4, width: 8, height: 8, rx: 2, fill: l.c }, svg);
       el("text", { class: "lab", x: W - M.r + 22, y: l.y + 4 }, svg, l.text);
     });

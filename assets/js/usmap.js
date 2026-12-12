@@ -208,13 +208,15 @@
     return { paint: paint, svg: svg };
   }
 
-  // The key under every map: five categories, no forecast, and the
-  // colourblind-safe switch.
+  // The key under every map: five categories, no forecast, what the fading
+  // means, and the colourblind-safe switch.
   USMap.legend = function (host) {
     host.textContent = "";
     host.classList.add("map-legend");
     CATS.forEach(function (c, i) { var s = h("span", null, null, host); h("span", "sw c" + i, null, s); s.appendChild(document.createTextNode(c)); });
     var s = h("span", null, null, host); h("span", "sw nd", null, s); s.appendChild(document.createTextNode("no forecast"));
+    // states are drawn fainter the less likely their category is (see paint)
+    var f = h("span", null, null, host); h("span", "sw fade", null, f); f.appendChild(document.createTextNode("fainter = less likely"));
     var lab = h("label", "cvd-switch", null, host);
     var box = h("input", "map-cvd", null, lab);
     box.type = "checkbox"; box.checked = cvdOn();

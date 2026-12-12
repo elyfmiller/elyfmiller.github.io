@@ -52,12 +52,6 @@
   <p class="eyebrow">Forecasts · CDC FluSight 2026–27</p>
   <h1>Weekly influenza hospital admissions</h1>
   <p class="lede">My team (NAU_PyBNF) submits a four-week forecast every week: the current week plus three weeks ahead.</p>
-  <!-- Ely's other two intro paragraphs, folded so the chart comes sooner -->
-  <details class="more fc-about">
-    <summary><span class="closed">About FluSight and why these forecasts matter</span><span class="opened">Show less</span></summary>
-    <p class="lede">The CDC’s FluSight competition collects the best influenza forecasts possible from contributing teams across the United States, so they can be used for hospital preparedness (e.g., staffing, supplies, bed capacity) and for producing and distributing vaccines (e.g., timing pharmacy advertisements for the flu shot).</p>
-    <p class="lede">These forecasts offer real-time insight into the current state of influenza transmission across the nation and in individual U.S. states and territories, so that larger institutions (e.g., the CDC, hospitals) and individuals can make informed decisions about travel, vaccination, supplies, staffing, and more.</p>
-  </details>
 
   <div class="fc-top">
     <div class="fc-main">
@@ -118,6 +112,12 @@
       <button type="button" class="btn" id="fc-csv"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#download"/></svg>Download CSV</button>
     </div>
     <p class="chart-note" id="fc-note"></p>
+    <!-- Ely's other two intro paragraphs, folded under the chart so the chart comes first -->
+    <details class="more fc-about">
+      <summary><span class="closed">About FluSight and why these forecasts matter</span><span class="opened">Show less</span></summary>
+      <p class="lede">The CDC’s FluSight competition collects the best influenza forecasts possible from contributing teams across the United States, so they can be used for hospital preparedness (e.g., staffing, supplies, bed capacity) and for producing and distributing vaccines (e.g., timing pharmacy advertisements for the flu shot).</p>
+      <p class="lede">These forecasts offer real-time insight into the current state of influenza transmission across the nation and in individual U.S. states and territories, so that larger institutions (e.g., the CDC, hospitals) and individuals can make informed decisions about travel, vaccination, supplies, staffing, and more.</p>
+    </details>
     <details class="more fc-howto">
       <summary><span class="closed">How to read this chart</span><span class="opened">Show less</span></summary>
       <p>Forecasts like the ones submitted to FluSight are probabilistic. Instead of predicting a single value for influenza hospitalizations over the next few weeks, we submit a range of values based on the noise in the data and the error in our models (a prediction interval). The first thing to look at is the median forecast, the solid line: what we believe is most likely over the next few weeks. The shaded bands around it are our prediction intervals: admissions could go that high or that low, depending on how transmission plays out over the next few weeks.</p>

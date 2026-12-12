@@ -405,6 +405,12 @@
   }
 
   function renderNote(c) {
+    // grey out the chip of a model that is on but has nothing to draw here
+    $("fc-models").querySelectorAll("input[data-m]").forEach(function (i) {
+      var miss = c.missing.indexOf(i.dataset.m) >= 0;
+      i.parentNode.classList.toggle("no-data", miss);
+      i.parentNode.title = miss ? label(i.dataset.m) + ": no forecast for " + locName(state.loc) + (c.all ? " this season" : " in this round") : "";
+    });
     var parts = [];
     if (c.missing.length) parts.push(c.missing.map(label).join(", ") + ": no forecast for " + locName(state.loc) + (c.all ? " this season." : " in this round."));
     if (c.all) parts.push("Observed values are the latest reported, which can be revised after a forecast is made.");

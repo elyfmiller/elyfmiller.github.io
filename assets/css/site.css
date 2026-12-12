@@ -136,7 +136,10 @@ body {
   font-size: 17px;
   line-height: 1.65;
   font-feature-settings: "cv11", "ss01";
+  /* the footer sits at the bottom of the window on short pages (404) */
+  min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
 }
+main { flex: 1 0 auto; width: 100%; }
 /* site-wide background: unlabelled contour lines of the terrain around
    Flagstaff (scripts/build_topo.py), drawn as a mask so the colour follows
    the theme. The ink under the mask is a gradient: full strength in the side
@@ -334,6 +337,9 @@ section[id] { scroll-margin-top: 80px; }
 .chip:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .chip.baseline .sw { background: repeating-linear-gradient(90deg, var(--c) 0 4px, transparent 4px 6px); }
 .chip.prev .sw { background: radial-gradient(circle, var(--c) 1.3px, transparent 1.6px) 0 50% / 4px 4px repeat-x; }
+/* a model that is switched on but has no forecast for this place and round */
+.chip.no-data { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+.chip.no-data .sw { background: transparent; box-shadow: inset 0 0 0 1.5px var(--c); }
 
 /* the chart sits on a solid card so the background contours stay out of the data */
 .chart-wrap {
@@ -411,7 +417,7 @@ section[id] { scroll-margin-top: 80px; }
 .fc-about { margin: 2px 0 8px; }
 .fc-about[open] > summary { margin-bottom: 4px; }
 .fc-howto { margin-top: 10px; }
-.fc-howto p { font-size: 14px; color: var(--ink-2); max-width: var(--prose); margin: 6px 0 0; }
+.fc-howto p, .fc-about p { font-size: 14px; color: var(--ink-2); max-width: var(--prose); margin: 6px 0 0; }
 .model-cards details.more p { margin: 8px 0 0; }
 .model-cards details.more { margin: 4px 0 10px; }
 .control .seg { align-self: flex-start; }
@@ -454,10 +460,13 @@ section[id] { scroll-margin-top: 80px; }
 .usmap .c3, .map-legend .c3, .sw.c3 { fill: var(--cat-3); background: var(--cat-3); }
 .usmap .c4, .map-legend .c4, .sw.c4 { fill: var(--cat-4); background: var(--cat-4); }
 .usmap .nd, .sw.nd { fill: var(--map-nodata); background: var(--map-nodata); }
+/* the fading key: a state's fill runs from 55% (unlikely) to full strength */
+.sw.fade { width: 22px; background: linear-gradient(90deg, color-mix(in srgb, var(--cat-4) 55%, var(--card)), var(--cat-4)); }
 .map-cvd .c0 { fill: var(--cvd-0); background: var(--cvd-0); }
 .map-cvd .c1 { fill: var(--cvd-1); background: var(--cvd-1); }
 .map-cvd .c3 { fill: var(--cvd-3); background: var(--cvd-3); }
 .map-cvd .c4 { fill: var(--cvd-4); background: var(--cvd-4); }
+.map-cvd .sw.fade { background: linear-gradient(90deg, color-mix(in srgb, var(--cvd-4) 55%, var(--card)), var(--cvd-4)); }
 .usmap-tip {
   position: absolute; pointer-events: none; z-index: 3; min-width: 13rem; max-width: 16rem;
   background: var(--bg); border: 1px solid var(--rule); border-radius: 10px;
@@ -491,6 +500,8 @@ table.data th { font-weight: 600; color: var(--ink-2); font-size: 13px; }
 .card h3 { margin: 0 0 2px; display: flex; align-items: center; gap: 8px; }
 .card h3 .sw { width: 12px; height: 12px; border-radius: 3px; background: var(--c); flex: none; }
 .card code { font-size: 13px; color: var(--muted); }
+/* model card text at the 15px every other card on the site uses */
+.model-cards .card > p:not(.meta), .model-cards .card details p, .model-cards .card > a { font-size: 15px; line-height: 1.6; }
 /* forecast page: relative WIS table (data/scores.json) */
 .scores-card { margin-top: 16px; padding-top: 10px; }
 table.scores { margin-top: 0; font-size: 15px; }
@@ -624,6 +635,7 @@ details.fold > summary:hover .chev { stroke: var(--accent); }
 .spark .s-ref { stroke: var(--muted); stroke-dasharray: 2 3; }
 .spark text { font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
 .spark text.lab { fill: var(--ink-2); font-size: 12px; font-weight: 500; }
+.spark text.band-lab { fill: var(--muted); font-weight: 400; }
 @media (min-width: 1100px) {
   .featured { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .home-fc { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
@@ -665,7 +677,9 @@ details.fold > summary:hover .chev { stroke: var(--accent); }
 }
 
 /* ---------- publications ---------- */
-.pub-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 clamp(40px, 5vw, 80px); }
+/* row gap: under 1200px the preprints column stacks under the papers, and its
+   first heading has no top margin of its own */
+.pub-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(48px, 8vw, 64px) clamp(40px, 5vw, 80px); }
 @media (min-width: 1200px) {
   .pub-layout { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
   .pub-layout > div > section:first-child h2 { margin-top: 0; }
@@ -757,21 +771,27 @@ details.fold > summary:hover .chev { stroke: var(--accent); }
   .cv-rail a[aria-current="true"] { border-color: var(--accent); background: var(--accent-soft); }
 }
 
-/* ---------- phone width ---------- */
-@media (max-width: 640px) {
-  .honor a { font-size: 13px; gap: 6px; padding: 5px 12px 5px 9px; }
-  .honor .ic { width: 15px; height: 15px; }
-  body { font-size: 16px; }
+/* ---------- header below one-row width ---------- */
+/* Under ~820px the name, the seven pages and the theme button no longer fit
+   on one row. The name and the theme button share the first row and the menu
+   sits under them (one row on tablets, two wrapped rows on phones). The header
+   then scrolls away with the page, so a jump to a section never lands under
+   it. */
+@media (max-width: 820px) {
   .site-header .inner { padding-top: 12px; padding-bottom: 12px; gap: 8px 16px; }
-  /* phones: the header scrolls away with the page; the name and the theme
-     button share the first row, and every page of the menu shows on two
-     wrapped rows under it */
   .site-header { position: static; }
   .site-header .inner { position: relative; }
   .brand { margin-right: 44px; }
   .nav { margin-left: 0; width: 100%; gap: 2px 18px; padding: 2px 0 0; }
   .nav a { white-space: nowrap; padding: 4px 0; }
   .theme-toggle { position: absolute; right: var(--gutter); top: 10px; }
+}
+
+/* ---------- phone width ---------- */
+@media (max-width: 640px) {
+  .honor a { font-size: 13px; gap: 6px; padding: 5px 12px 5px 9px; }
+  .honor .ic { width: 15px; height: 15px; }
+  body { font-size: 16px; }
   .tagline { font-size: 15px; margin-bottom: 14px; }
   .hero + details.fold { margin-top: 36px; }
   .site-footer .inner { gap: 8px 20px; }
@@ -800,6 +820,9 @@ details.fold > summary:hover .chev { stroke: var(--accent); }
   .cv-body .cv-row .when { text-align: left; padding: 0 0 4px 22px; border-left: 2px solid var(--rule); margin: 0; }
   .cv-body .cv-row:last-of-type .when { border-left-color: var(--rule); }
   .hero .photo { box-shadow: 0 0 0 5px var(--accent-soft); }
+  /* tap targets at least 24px tall */
+  details.more > summary, .cv-jump a, .spark .go, .site-footer .inner > a { padding-block: 4px; }
+  .cv-jump a, .spark .go, .site-footer .inner > a { display: inline-block; }
 }
 
 /* ---------- page motion ---------- */
