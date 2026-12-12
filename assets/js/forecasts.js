@@ -776,6 +776,8 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
+    // the controls never submit, even while data loads (was an inline onsubmit, which the page CSP blocks)
+    if ($("fc-controls")) $("fc-controls").addEventListener("submit", function (e) { e.preventDefault(); });
     fetch("data/scores.json", { cache: "no-cache" })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(paintScores)
